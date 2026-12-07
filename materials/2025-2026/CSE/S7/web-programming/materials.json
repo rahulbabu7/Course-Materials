@@ -1,7 +1,7 @@
 {
   "materials": [
     {
-      "title": "HTML5 Basics — Introductory Notes",
+      "title": "HTML5 Basics: Introductory Notes",
       "category": "modules",
       "module": "module-01",
       "type": "Lecture Notes",
@@ -17,7 +17,7 @@
       "description": "Demonstration client-side validation script."
     },
     {
-      "title": "Assignment 1 — HTML5 and CSS",
+      "title": "Assignment 1: HTML5 and CSS",
       "category": "assignments",
       "type": "Assignment",
       "file": "assignments/assignment-01.md",

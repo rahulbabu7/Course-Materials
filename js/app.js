@@ -312,8 +312,8 @@
   const NAV = [
     { href: "index.html", label: "Home", page: "home" },
     { href: "subjects.html", label: "Subjects", page: "subjects" },
-    { href: "archive.html", label: "Academic Archive", page: "archive" },
-    { href: "profile.html", label: "Faculty Profile", page: "profile" },
+    { href: "archive.html", label: "Archive", page: "archive" },
+    { href: "profile.html", label: "Profile", page: "profile" },
     { href: "profile.html#contact", label: "Contact", page: "contact" }
   ];
 
@@ -328,8 +328,8 @@
   function applyTheme() {
     const t = CFG.theme || {}, root = document.documentElement.style;
     const p = hexToRgb(t.primary), a = hexToRgb(t.accent);
-    if (p) { root.setProperty("--primary", t.primary); root.setProperty("--primary-rgb", p); }
-    if (a) { root.setProperty("--accent", t.accent); root.setProperty("--accent-rgb", a); }
+    if (p) { root.setProperty("--navy", t.primary); root.setProperty("--navy-rgb", p); }
+    if (a) { root.setProperty("--amber", t.accent); root.setProperty("--amber-rgb", a); }
     let mode = null;
     try { mode = localStorage.getItem("fcms-theme"); } catch (e) { /* storage blocked */ }
     if (!mode) {
@@ -344,8 +344,12 @@
     if (!header) return;
     const links = h("ul", { class: "nav-links", id: "nav-links" },
       NAV.map((n) => h("li", null, h("a", { href: n.href, "aria-current": n.page === page ? "page" : null }, n.label))));
-    const themeBtn = h("button", { class: "icon-btn", type: "button", "aria-label": "Toggle dark mode" });
-    const setThemeIcon = () => { clear(themeBtn).appendChild(icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon")); };
+    const themeBtn = h("button", { class: "icon-btn", type: "button" });
+    const setThemeIcon = () => {
+      const dark = document.documentElement.dataset.theme === "dark";
+      themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+      clear(themeBtn).appendChild(icon(dark ? "sun" : "moon"));
+    };
     setThemeIcon();
     themeBtn.addEventListener("click", () => {
       const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -362,12 +366,12 @@
     });
     links.addEventListener("click", (e) => { if (e.target.closest("a") && links.classList.contains("open")) menuBtn.click(); });
 
-    clear(header).appendChild(h("nav", { class: "container nav", "aria-label": "Main" },
+    clear(header).appendChild(h("nav", { class: "wrap nav", "aria-label": "Main" },
       h("a", { class: "brand", href: "index.html" },
         img(COL.logo, COL.logoFallback, `${COL.shortName || COL.name || "College"} logo`),
         h("span", { class: "brand-text" },
-          h("span", { class: "brand-name" }, FAC.name || "Faculty Portal"),
-          h("span", { class: "brand-sub" }, [COL.shortName, "Learning Resources"].filter(Boolean).join(" · ")))),
+          h("span", { class: "brand-name" }, FAC.name || "Faculty portal"),
+          h("span", { class: "brand-sub" }, COL.shortName ? `Learning resources, ${COL.shortName}` : "Learning resources"))),
       links,
       h("div", { class: "nav-actions" }, themeBtn, menuBtn)));
   }
@@ -376,90 +380,113 @@
     const footer = $("#site-footer");
     if (!footer) return;
     const c = FAC.contact || {};
-    clear(footer).appendChild(h("div", { class: "container" },
+    clear(footer).appendChild(h("div", { class: "wrap" },
       h("div", { class: "footer-grid" },
         h("div", null,
-          h("h4", null, FAC.name || ""),
-          h("p", { style: "margin:0" }, [FAC.designation, FAC.departmentShort || FAC.department].filter(isFilled).join(", ")),
-          h("p", { style: "margin:4px 0 0" }, COL.name || ""),
-          h("p", { style: "margin:12px 0 0; font-size:.82rem; opacity:.7" },
-            "An individual faculty resource portal. This is not the official website of the college.")),
-        h("div", null, h("h4", null, "Explore"),
+          h("p", { class: "footer-name" }, FAC.name || ""),
+          h("p", null, [FAC.designation, FAC.department].filter(isFilled).join(", ")),
+          h("p", null, COL.name || ""),
+          h("p", { class: "footer-note" }, "A personal teaching portal. It is not the official website of the college.")),
+        h("nav", { "aria-label": "Footer" }, h("p", { class: "footer-head" }, "Pages"),
           h("ul", null, NAV.slice(0, 4).map((n) => h("li", null, h("a", { href: n.href }, n.label))))),
-        h("div", null, h("h4", null, "Contact"),
+        h("div", null, h("p", { class: "footer-head" }, "Contact"),
           h("ul", null,
             isFilled(c.email) && h("li", null, h("a", { href: `mailto:${c.email}` }, c.email)),
             isFilled(c.phone) && h("li", null, h("a", { href: `tel:${String(c.phone).replace(/[^\d+]/g, "")}` }, c.phone)),
-            isFilled(COL.website) && h("li", null, h("a", { href: COL.website, target: "_blank", rel: "noopener" }, `${COL.shortName || "College"} official website ↗`))))),
-      h("div", { class: "footer-bottom" },
-        h("span", null, `© ${new Date().getFullYear()} ${FAC.name || ""}. Teaching materials for educational use.`),
-        h("span", null, CURRENT_YEAR ? `Academic Year ${CURRENT_YEAR}` : ""))));
+            isFilled(COL.website) && h("li", null, h("a", { href: COL.website, target: "_blank", rel: "noopener" }, `${COL.shortName || "College"} website`))))),
+      h("p", { class: "footer-bottom" },
+        `© ${new Date().getFullYear()} ${FAC.name || ""}. Shared for educational use.`)));
   }
 
   function loadingState(msg) { return h("div", { class: "state", role: "status" }, h("div", { class: "spinner" }), h("p", null, msg || "Loading…")); }
-  function emptyState(title, msg, iconName) { return h("div", { class: "state" }, icon(iconName || "inbox"), h("h3", null, title), msg ? h("p", null, msg) : null); }
+  function emptyState(title, msg, iconName) { return h("div", { class: "state" }, icon(iconName || "inbox"), h("p", { class: "state-title" }, title), msg ? h("p", null, msg) : null); }
   function errorState(err) {
     return h("div", { class: "state state-error", role: "alert" }, icon("alert"),
-      h("h3", null, "Something went wrong"), h("p", null, err && err.message ? err.message : String(err)));
+      h("p", { class: "state-title" }, "This content could not be loaded"), h("p", null, err && err.message ? err.message : String(err)));
   }
-  function setTitle(name) { document.title = name ? `${name} — ${CFG.siteTitle || FAC.name || ""}` : (CFG.siteTitle || FAC.name || "Faculty Portal"); }
+  function setTitle(name) { document.title = name ? `${name}, ${CFG.siteTitle || FAC.name || ""}` : (CFG.siteTitle || FAC.name || "Faculty portal"); }
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
   /* ============================================================
-     8. Subject cards & cascading filters (Subjects + Archive)
+     8. Subject folders & chip filters (Subjects + Archive)
      ============================================================ */
 
+  /**
+   * A subject is drawn as a folder: the tab shows its semester and is
+   * amber for the current academic year, slate for earlier years.
+   */
   function subjectCard(s) {
-    const countEl = h("b", null, "…");
-    materialCount(s).then((n) => { countEl.textContent = n === null ? "—" : String(n); });
-    const modCountEl = h("b", null, "…");
-    loadSubject(s).then((d) => { modCountEl.textContent = String(d.modules.length); }, () => { modCountEl.textContent = "—"; });
-    return h("article", { class: "card subject-card fade-in" },
-      h("div", { class: "subject-code" }, s.subjectCode),
-      h("h3", null, s.subjectName),
-      h("div", { class: "meta" },
-        h("span", null, icon("calendar"), s.academicYear),
-        h("span", null, icon("branch"), s.branch),
-        h("span", null, icon("layers"), semLabel(s.semester))),
-      h("div", { class: "stats" },
-        h("div", { class: "stat" }, modCountEl, h("small", null, "Modules")),
-        h("div", { class: "stat" }, countEl, h("small", null, "Resources"))),
-      h("a", { class: "btn btn-primary btn-sm", href: subjectLink(s.id), "aria-label": `View subject ${s.subjectName}` }, "View Subject", icon("arrow")));
+    const counts = h("p", { class: "folder-counts" }, "Counting files…");
+    Promise.all([
+      loadSubject(s).then((d) => d.modules.length, () => null),
+      materialCount(s)
+    ]).then(([mods, files]) => {
+      clear(counts);
+      appendChildren(counts, [
+        h("span", null, h("b", null, mods === null ? "–" : String(mods)), mods === 1 ? " module" : " modules"),
+        h("span", null, h("b", null, files === null ? "–" : String(files)), files === 1 ? " file" : " files")
+      ]);
+    });
+    const state = isCurrent(s) ? "is-current" : isArchived(s) ? "is-archived" : "";
+    return h("article", { class: `folder ${state}` },
+      h("div", { class: "folder-tab", "aria-hidden": "true" }, s.semester),
+      h("div", { class: "folder-body" },
+        h("p", { class: "folder-code" }, s.subjectCode),
+        h("h3", { class: "folder-title" }, h("a", { href: subjectLink(s.id) }, s.subjectName)),
+        h("p", { class: "folder-meta" }, `${semLabel(s.semester)}, ${s.branch}, ${s.academicYear}`),
+        counts,
+        h("span", { class: "btn btn-outline btn-sm folder-cta", "aria-hidden": "true" }, "View subject")));
   }
 
-  function fillSelect(select, values, labelFn, allLabel, selected) {
-    clear(select);
-    select.appendChild(h("option", { value: "" }, allLabel));
-    values.forEach((v) => select.appendChild(h("option", { value: v }, labelFn ? labelFn(v) : v)));
-    select.value = values.includes(selected) ? selected : "";
-    select.disabled = values.length === 0;
+  /** Renders one chip group (single choice). */
+  function chipGroup(container, label, values, labelFn, allLabel, selected, onPick) {
+    clear(container);
+    const id = container.id + "-label";
+    container.setAttribute("role", "group");
+    container.setAttribute("aria-labelledby", id);
+    container.appendChild(h("span", { class: "chip-label", id }, label));
+    const row = h("div", { class: "chip-row" });
+    const opts = [["", allLabel], ...values.map((v) => [v, labelFn ? labelFn(v) : v])];
+    opts.forEach(([value, text]) => {
+      row.appendChild(h("button", { type: "button", class: "chip-btn", "aria-pressed": String(value === selected), onclick: () => onPick(value) }, text));
+    });
+    container.appendChild(row);
+    container.hidden = values.length === 0;
   }
 
   /**
-   * Wires Year → Branch → Semester selects + search box to a card grid.
-   * The filter state is mirrored into the URL so it can be shared.
+   * Year → Branch → Semester chips + search, rendering folders into a grid.
+   * Filter state is mirrored into the URL so a filtered view can be shared.
    */
   function setupCatalog(subjects, opts) {
-    const yearSel = $("#filter-year"), branchSel = $("#filter-branch"), semSel = $("#filter-semester");
+    const yearBox = $("#filter-year"), branchBox = $("#filter-branch"), semBox = $("#filter-semester");
     const search = $("#filter-search"), grid = $("#subject-grid"), count = $("#result-count");
     const params = new URLSearchParams(location.search);
     const state = {
-      year: params.get("year") || opts.defaultYear || "",
+      year: params.get("year") ?? (opts.defaultYear || ""),
       branch: params.get("branch") || "",
       semester: params.get("semester") || "",
       q: params.get("q") || ""
     };
     search.value = state.q;
 
-    function refreshOptions() {
+    function refresh() {
       const years = unique(subjects.map((s) => s.academicYear)).sort(byYearDesc);
-      fillSelect(yearSel, years, null, opts.allYearsLabel || "All years", state.year);
-      state.year = yearSel.value;
+      if (!years.includes(state.year)) state.year = "";
       const inYear = subjects.filter((s) => !state.year || s.academicYear === state.year);
-      fillSelect(branchSel, unique(inYear.map((s) => s.branch)).sort(naturalSort), null, "All branches", state.branch);
-      state.branch = branchSel.value;
+      const branches = unique(inYear.map((s) => s.branch)).sort(naturalSort);
+      if (!branches.includes(state.branch)) state.branch = "";
       const inBranch = inYear.filter((s) => !state.branch || s.branch === state.branch);
-      fillSelect(semSel, unique(inBranch.map((s) => s.semester)).sort(naturalSort), semLabel, "All semesters", state.semester);
-      state.semester = semSel.value;
+      const sems = unique(inBranch.map((s) => s.semester)).sort(naturalSort);
+      if (!sems.includes(state.semester)) state.semester = "";
+
+      chipGroup(yearBox, "Academic year", years, null, opts.allYearsLabel || "All years", state.year,
+        (v) => { state.year = v; state.branch = ""; state.semester = ""; refresh(); });
+      chipGroup(branchBox, "Branch", branches, null, "All branches", state.branch,
+        (v) => { state.branch = v; state.semester = ""; refresh(); });
+      chipGroup(semBox, "Semester", sems, null, "All semesters", state.semester,
+        (v) => { state.semester = v; refresh(); });
+      render();
     }
 
     function render() {
@@ -472,15 +499,15 @@
         .sort((a, b) => byYearDesc(a.academicYear, b.academicYear) || naturalSort(a.semester, b.semester) || naturalSort(a.subjectName, b.subjectName));
       clear(grid);
       if (results.length === 0) {
-        grid.appendChild(emptyState("No subjects found", "Try a different academic year, branch, semester or search term.", "search"));
-        grid.classList.remove("cards");
+        grid.classList.remove("folders");
+        grid.appendChild(emptyState("No subjects match these filters", "Choose another year, branch or semester, or clear the search.", "search"));
       } else {
-        grid.classList.add("cards");
+        grid.classList.add("folders");
         results.forEach((s) => grid.appendChild(subjectCard(s)));
       }
-      count.textContent = `${results.length} subject${results.length === 1 ? "" : "s"} found`;
+      count.textContent = plural(results.length, "subject");
       const p = new URLSearchParams();
-      if (state.year) p.set("year", state.year);
+      if (state.year !== (opts.defaultYear || "")) p.set("year", state.year);
       if (state.branch) p.set("branch", state.branch);
       if (state.semester) p.set("semester", state.semester);
       if (state.q) p.set("q", state.q);
@@ -488,14 +515,9 @@
       history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
     }
 
-    yearSel.addEventListener("change", () => { state.year = yearSel.value; state.branch = ""; state.semester = ""; refreshOptions(); render(); });
-    branchSel.addEventListener("change", () => { state.branch = branchSel.value; state.semester = ""; refreshOptions(); render(); });
-    semSel.addEventListener("change", () => { state.semester = semSel.value; render(); });
     let t;
     search.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { state.q = search.value; render(); }, 150); });
-
-    refreshOptions();
-    render();
+    refresh();
   }
 
   /* ============================================================
@@ -503,55 +525,84 @@
      ============================================================ */
 
   /* ---------- Home ---------- */
+
+  /**
+   * The semester track: the eight semesters of a B.Tech drawn as stops on a
+   * line, with each subject hanging under the semester it belongs to.
+   */
+  function semesterTrack(subjects) {
+    const bySem = {};
+    let maxSem = 8;
+    subjects.forEach((s) => {
+      const m = String(s.semester).match(/^S(\d{1,2})$/i);
+      if (!m) return;
+      const n = parseInt(m[1], 10);
+      maxSem = Math.max(maxSem, n);
+      (bySem[n] = bySem[n] || []).push(s);
+    });
+    const stops = [];
+    for (let n = 1; n <= maxSem; n++) {
+      const list = (bySem[n] || []).sort((a, b) => byYearDesc(a.academicYear, b.academicYear) || naturalSort(a.subjectName, b.subjectName));
+      const state = list.some(isCurrent) ? "current" : list.length ? "past" : "empty";
+      stops.push(h("li", { class: `stop stop-${state}`, style: `--i:${n - 1}` },
+        h("span", { class: "stop-dot", "aria-hidden": "true" }),
+        h("span", { class: "stop-num" }, h("span", { class: "sr-only" }, "Semester "), `S${n}`),
+        list.length > 0 && h("ul", { class: "stop-subjects" }, list.map((s) =>
+          h("li", { class: isCurrent(s) ? "is-current" : "is-past" },
+            h("a", { href: subjectLink(s.id) }, s.subjectName),
+            h("span", { class: "stop-detail" }, isCurrent(s) ? `${s.branch}, ${s.subjectCode}` : `${s.branch}, ${s.academicYear}`))))));
+    }
+    return h("ol", { class: "track", style: `--stops:${maxSem}` }, stops);
+  }
+
   async function initHome() {
     setTitle("");
     const hero = $("#hero");
-    clear(hero).appendChild(h("div", { class: "container hero-inner" },
-      h("div", null,
-        h("div", { class: "eyebrow" }, icon("grad"), COL.name || ""),
-        h("h1", null, FAC.name || ""),
-        h("p", { class: "role" }, [FAC.designation, FAC.department].filter(isFilled).join(" · ")),
-        isFilled(CFG.welcomeMessage) && h("p", { class: "welcome" }, CFG.welcomeMessage),
+    clear(hero).appendChild(h("div", { class: "wrap hero-grid" },
+      h("div", { class: "hero-text" },
+        h("h1", { class: "hero-name" }, FAC.name || ""),
+        h("p", { class: "hero-role" }, [FAC.designation, FAC.department].filter(isFilled).join(", ")),
+        h("p", { class: "hero-college" },
+          isFilled(COL.website) ? h("a", { href: COL.website, target: "_blank", rel: "noopener" }, COL.name) : COL.name),
+        isFilled(CFG.welcomeMessage) && h("p", { class: "hero-welcome" }, CFG.welcomeMessage),
         h("div", { class: "hero-actions" },
-          h("a", { class: "btn btn-accent", href: "subjects.html" }, icon("book"), "Browse Learning Materials"),
-          h("a", { class: "btn btn-light", href: "profile.html" }, icon("user"), "Faculty Profile"))),
-      h("div", { class: "hero-card" },
-        img(FAC.photo, FAC.photoFallback, `Photograph of ${FAC.name || "the faculty member"}`),
-        CURRENT_YEAR && h("div", { class: "year-pill" }, icon("calendar"), `Academic Year ${CURRENT_YEAR}`),
-        list(FAC.expertise).length > 0 && h("div", { class: "chip-row" }, list(FAC.expertise).map((e) => h("span", { class: "chip" }, e))))));
+          h("a", { class: "btn btn-primary", href: "subjects.html" }, "Browse subjects"),
+          h("a", { class: "btn btn-outline", href: "profile.html" }, "View profile"))),
+      h("figure", { class: "hero-photo" },
+        img(FAC.photo, FAC.photoFallback, `Photograph of ${FAC.name || "the faculty member"}`))));
+
+    const trackBox = $("#track");
+    trackBox.appendChild(loadingState("Loading subjects…"));
 
     const intro = $("#intro");
-    clear(intro).appendChild(h("div", { class: "grid grid-2" },
-      h("div", { class: "card" },
-        h("h2", { style: "font-size:1.3rem" }, "About"),
-        isFilled(FAC.biography) && h("p", null, FAC.biography),
-        h("a", { href: "profile.html" }, "Read full profile →")),
-      h("div", { class: "card" },
-        h("h2", { style: "font-size:1.3rem" }, "Areas of Expertise"),
-        list(FAC.expertise).length
-          ? h("div", { class: "chip-row" }, list(FAC.expertise).map((e) => h("span", { class: "chip chip-accent" }, icon("star"), e)))
-          : h("p", { class: "muted" }, "—"),
-        list(FAC.researchInterests).length > 0 && h("div", { style: "margin-top:18px" },
-          h("h3", { style: "font-size:1rem" }, "Research Interests"),
-          h("div", { class: "chip-row" }, list(FAC.researchInterests).map((e) => h("span", { class: "chip" }, e)))))));
+    const tags = (arr, cls) => h("ul", { class: `tags ${cls || ""}` }, arr.map((e) => h("li", null, e)));
+    clear(intro).appendChild(h("div", { class: "wrap intro-grid" },
+      h("div", null,
+        h("h2", { class: "h-section" }, "About"),
+        isFilled(FAC.biography) && h("p", { class: "lede" }, FAC.biography),
+        h("a", { class: "text-link", href: "profile.html" }, "Read the full profile")),
+      h("div", null,
+        list(FAC.expertise).length > 0 && h("div", { class: "intro-block" }, h("h3", { class: "h-small" }, "Areas of expertise"), tags(list(FAC.expertise), "tags-strong")),
+        list(FAC.researchInterests).length > 0 && h("div", { class: "intro-block" }, h("h3", { class: "h-small" }, "Research interests"), tags(list(FAC.researchInterests))))));
 
     const quick = $("#quick-links");
-    const q = (href, ic, title, text, ext) => h("a", { class: "card quick", href, target: ext ? "_blank" : null, rel: ext ? "noopener" : null },
-      h("span", { class: "quick-icon" }, icon(ic)), h("div", null, h("h3", null, title), h("p", null, text)));
-    clear(quick).append(
-      q("subjects.html", "book", "All Subjects", "Filter by year, branch and semester."),
-      q("archive.html", "archive", "Academic Archive", "Materials from previous academic years."),
-      q("profile.html", "user", "Faculty Profile", "Qualifications, interests and contact."),
-      isFilled(COL.website) ? q(COL.website, "globe", `${COL.shortName || "College"} Website`, "Visit the official college website.", true) : "");
+    const q = (href, title, text, ext) => h("li", null, h("a", { href, target: ext ? "_blank" : null, rel: ext ? "noopener" : null },
+      h("span", { class: "quick-title" }, title, ext ? icon("external", "quick-ext") : null), h("span", { class: "quick-text" }, text)));
+    clear(quick).appendChild(h("ul", { class: "wrap quick" },
+      q("subjects.html", "All subjects", "Filter by year, branch and semester"),
+      q("archive.html", "Archive", "Materials from earlier academic years"),
+      q("profile.html", "Faculty profile", "Qualifications, interests and contact"),
+      isFilled(COL.website) ? q(COL.website, `${COL.shortName || "College"} website`, "The official college site", true) : null));
 
-    const grid = $("#current-subjects");
-    grid.appendChild(loadingState("Loading subjects…"));
     try {
-      const subjects = (await loadIndex()).filter(isCurrent).sort((a, b) => naturalSort(a.semester, b.semester));
-      clear(grid);
-      if (subjects.length === 0) grid.appendChild(emptyState("No subjects for the current academic year yet", "Check the Academic Archive for earlier materials."));
-      else { grid.classList.add("cards"); subjects.forEach((s) => grid.appendChild(subjectCard(s))); }
-    } catch (err) { clear(grid).appendChild(errorState(err)); }
+      const subjects = await loadIndex();
+      clear(trackBox);
+      if (subjects.length === 0) {
+        trackBox.appendChild(emptyState("No subjects have been added yet", "Register subjects in materials/academic-index.json."));
+        return;
+      }
+      trackBox.appendChild(semesterTrack(subjects));
+    } catch (err) { clear(trackBox).appendChild(errorState(err)); }
   }
 
   /* ---------- Subjects ---------- */
@@ -561,58 +612,49 @@
     grid.appendChild(loadingState("Loading subjects…"));
     try {
       const subjects = await loadIndex();
-      const hasCurrent = subjects.some(isCurrent);
-      setupCatalog(subjects, { defaultYear: hasCurrent ? CURRENT_YEAR : "" });
+      setupCatalog(subjects, { defaultYear: subjects.some(isCurrent) ? CURRENT_YEAR : "" });
     } catch (err) { clear(grid).appendChild(errorState(err)); }
   }
 
   /* ---------- Archive ---------- */
   async function initArchive() {
-    setTitle("Academic Archive");
+    setTitle("Archive");
     const grid = $("#subject-grid");
-    grid.appendChild(loadingState("Loading archive…"));
+    grid.appendChild(loadingState("Loading the archive…"));
     try {
       const archived = (await loadIndex()).filter(isArchived);
       if (archived.length === 0) {
-        $("#archive-filters").hidden = true;
-        clear(grid).appendChild(emptyState("The archive is empty", `There are no subjects from academic years before ${CURRENT_YEAR}.`, "archive"));
+        $("#catalog-filters").hidden = true;
+        clear(grid).appendChild(emptyState("The archive is empty", `Subjects from years before ${CURRENT_YEAR} will appear here.`, "archive"));
         return;
       }
-      setupCatalog(archived, { allYearsLabel: "All previous years" });
+      setupCatalog(archived, { allYearsLabel: "All earlier years" });
     } catch (err) { clear(grid).appendChild(errorState(err)); }
   }
 
   /* ---------- Subject details ---------- */
+  function notFound(title, msg) {
+    setTitle("Subject not found");
+    clear($("#subject-head")).appendChild(h("div", { class: "wrap" }, h("h1", { class: "page-title" }, "Subject not found")));
+    clear($("#subject-root")).appendChild(h("div", null, emptyState(title, msg, "search"),
+      h("p", { class: "center" }, h("a", { class: "btn btn-primary", href: "subjects.html" }, "Browse subjects"))));
+  }
+
   async function initSubject() {
     const main = $("#subject-root");
-    const head = $("#subject-head");
     const id = new URLSearchParams(location.search).get("id") || "";
     main.appendChild(loadingState("Loading subject…"));
-
-    if (!ID_RE.test(id)) {
-      setTitle("Subject not found");
-      clear(head).appendChild(h("div", { class: "container" }, h("h1", null, "Subject not found")));
-      clear(main).appendChild(h("div", { class: "card" }, emptyState("No subject selected", "Choose a subject from the catalogue.", "search"),
-        h("p", { style: "text-align:center" }, h("a", { class: "btn btn-primary", href: "subjects.html" }, "Browse subjects"))));
-      return;
-    }
-
+    if (!ID_RE.test(id)) return notFound("No subject was chosen", "Pick a subject from the subject list.");
     try {
       const entry = (await loadIndex()).find((s) => s.id === id);
-      if (!entry) {
-        setTitle("Subject not found");
-        clear(head).appendChild(h("div", { class: "container" }, h("h1", null, "Subject not found")));
-        clear(main).appendChild(h("div", { class: "card" }, emptyState("This subject does not exist", "The link may be outdated, or the subject was removed from academic-index.json.", "search"),
-          h("p", { style: "text-align:center" }, h("a", { class: "btn btn-primary", href: "subjects.html" }, "Browse subjects"))));
-        return;
-      }
+      if (!entry) return notFound("This subject is no longer listed", "The link may be out of date. Find the subject in the subject list.");
       const subject = await loadSubject(entry);
       let materials = [], materialsError = null;
       try { materials = await loadMaterials(entry); } catch (err) { materialsError = err; }
       renderSubject(subject, materials, materialsError);
     } catch (err) {
-      setTitle("Error");
-      clear(head).appendChild(h("div", { class: "container" }, h("h1", null, "Unable to load subject")));
+      setTitle("Subject unavailable");
+      clear($("#subject-head")).appendChild(h("div", { class: "wrap" }, h("h1", { class: "page-title" }, "This subject could not be loaded")));
       clear(main).appendChild(errorState(err));
     }
   }
@@ -622,108 +664,98 @@
     const qs = (o) => "subjects.html?" + new URLSearchParams(o).toString();
     const archived = isArchived(s);
 
-    clear($("#subject-head")).appendChild(h("div", { class: "container" },
+    clear($("#subject-head")).appendChild(h("div", { class: "wrap" },
       h("nav", { "aria-label": "Breadcrumb" },
         h("ol", { class: "breadcrumb" },
           h("li", null, h("a", { href: qs({ year: s.academicYear }) }, s.academicYear)),
           h("li", null, h("a", { href: qs({ year: s.academicYear, branch: s.branch }) }, s.branch)),
-          h("li", null, h("a", { href: qs({ year: s.academicYear, branch: s.branch, semester: s.semester }) }, semLabel(s.semester))),
+          h("li", null, h("a", { href: qs({ year: s.academicYear, branch: s.branch, semester: s.semester }) }, s.semester)),
           h("li", null, h("span", { "aria-current": "page" }, s.subjectName)))),
-      h("div", { class: "subject-code", style: "color:var(--accent)" }, s.subjectCode),
-      h("h1", null, s.subjectName),
-      isFilled(s.description) && h("p", null, s.description)));
+      h("h1", { class: "page-title" }, s.subjectName),
+      isFilled(s.description) && h("p", { class: "page-lede" }, s.description),
+      h("dl", { class: "facts" },
+        h("div", null, h("dt", null, "Code"), h("dd", null, s.subjectCode)),
+        isFilled(s.scheme) && h("div", null, h("dt", null, "Scheme"), h("dd", null, s.scheme)),
+        h("div", null, h("dt", null, "Academic year"), h("dd", null, s.academicYear, archived ? h("span", { class: "badge-past" }, "Archived") : isCurrent(s) ? h("span", { class: "badge-current" }, "Current") : null)),
+        h("div", null, h("dt", null, "Branch"), h("dd", null, s.branch)),
+        h("div", null, h("dt", null, "Semester"), h("dd", null, semLabel(s.semester))),
+        h("div", null, h("dt", null, "Contents"), h("dd", null, `${plural(s.modules.length, "module")}, ${plural(materials.length, "file")}`)))));
 
     const root = clear($("#subject-root"));
 
-    /* --- Material row --- */
+    /* --- One material row --- */
     function materialRow(m, showModuleTag) {
       const info = fileInfo(m.file);
-      const mod = showModuleTag && m.module ? s.modules.find((x) => x.id === m.module) : null;
-      const row = h("li", { class: "material", dataset: { search: [m.title, m.description, m.type, m.category, fileName(m.file)].join(" ").toLowerCase() } },
-        h("span", { class: `file-icon ft-${info.group}`, "aria-hidden": "true" }, icon(GROUP_ICON[info.group]), h("span", null, (info.ext || "file").toUpperCase().slice(0, 4))),
-        h("div", null,
-          h("h4", null, m.title),
-          isFilled(m.description) && h("p", null, m.description),
-          h("div", { class: "tags" },
-            m.type && h("span", { class: "tag" }, m.type),
-            h("span", { class: "tag" }, categoryLabel(m)),
-            mod && h("span", { class: "tag" }, `Module ${s.modules.indexOf(mod) + 1}`),
-            h("span", { class: "tag" }, "." + (info.ext || "?")))),
+      const modIndex = showModuleTag && m.module ? s.modules.findIndex((x) => x.id === m.module) : -1;
+      const meta = [m.type, categoryLabel(m) !== m.type ? categoryLabel(m) : null, modIndex >= 0 ? `Module ${modIndex + 1}` : null].filter(Boolean);
+      return h("li", { class: "material", dataset: { search: [m.title, m.description, m.type, m.category, fileName(m.file)].join(" ").toLowerCase() } },
+        h("span", { class: `ext ext-${info.group}`, "aria-hidden": "true" }, icon(GROUP_ICON[info.group]), h("span", null, (info.ext || "file").slice(0, 4))),
+        h("div", { class: "material-text" },
+          h("p", { class: "material-title" }, m.title),
+          isFilled(m.description) && h("p", { class: "material-desc" }, m.description),
+          h("p", { class: "material-meta" }, [...meta, `.${info.ext || "?"} file`].join(", "))),
         h("div", { class: "material-actions" },
-          info.preview && m.url && h("button", { class: "btn btn-ghost btn-sm", type: "button", onclick: () => openPreview(m, info) }, icon("eye"), "Preview"),
-          !info.preview && m.url && h("a", { class: "btn btn-ghost btn-sm", href: m.url, target: "_blank", rel: "noopener" }, icon("external"), "Open"),
-          m.url && h("a", { class: "btn btn-primary btn-sm", href: m.url, download: fileName(m.file) }, icon("download"), "Download")));
-      return row;
+          info.preview && m.url && h("button", { class: "btn btn-outline btn-sm", type: "button", onclick: () => openPreview(m, info), "aria-label": `Preview ${m.title}` }, icon("eye"), "Preview"),
+          !info.preview && m.url && h("a", { class: "btn btn-outline btn-sm", href: m.url, target: "_blank", rel: "noopener", "aria-label": `Open ${m.title}` }, icon("external"), "Open"),
+          m.url && h("a", { class: "btn btn-primary btn-sm", href: m.url, download: fileName(m.file), "aria-label": `Download ${m.title}` }, icon("download"), "Download")));
     }
     function materialList(items, showModuleTag, emptyMsg) {
-      if (items.length === 0) return h("p", { class: "muted empty-msg", style: "margin:0;color:var(--muted);font-size:.9rem" }, emptyMsg || "No materials have been added yet.");
-      return h("ul", { class: "materials-list" }, items.map((m) => materialRow(m, showModuleTag)));
+      if (items.length === 0) return h("p", { class: "empty-msg" }, emptyMsg || "Nothing here yet.");
+      return h("ul", { class: "materials" }, items.map((m) => materialRow(m, showModuleTag)));
     }
 
-    /* --- Sidebar --- */
-    const tocItems = [["syllabus", "Syllabus"], ["modules", "Modules"]];
-    const extraCats = unique(materials.map((m) => m.category)).filter((c) => !KNOWN_CATS.has(c) && !SECTIONS.some((sec) => sec.match({ ...materials.find((m) => m.category === c) })));
-    const sections = [...SECTIONS, ...extraCats.map((c) => ({ key: `cat-${c}`, title: titleCase(c), icon: "file", match: (m) => m.category === c }))];
-    sections.forEach((sec) => tocItems.push([sec.key, sec.title]));
-
-    const aside = h("aside", { class: "subject-aside" },
-      h("div", { class: "card" },
-        h("h3", { style: "font-size:1rem" }, "Subject Information"),
-        h("ul", { class: "info-list" },
-          h("li", null, h("span", null, "Code"), h("b", null, s.subjectCode)),
-          h("li", null, h("span", null, "Academic Year"), h("b", null, s.academicYear)),
-          h("li", null, h("span", null, "Branch"), h("b", null, s.branch)),
-          h("li", null, h("span", null, "Semester"), h("b", null, semLabel(s.semester))),
-          isFilled(s.scheme) && h("li", null, h("span", null, "Scheme"), h("b", null, s.scheme)),
-          h("li", null, h("span", null, "Modules"), h("b", null, String(s.modules.length))),
-          h("li", null, h("span", null, "Resources"), h("b", null, String(materials.length)))),
-        archived && h("p", { class: "notice", style: "margin:14px 0 0" }, "Archived subject from a previous academic year.")),
-      h("nav", { class: "card", "aria-label": "On this page" },
-        h("h3", { style: "font-size:1rem" }, "On this page"),
-        h("ul", { class: "toc" }, tocItems.map(([k, t]) => h("li", null, h("a", { href: `#${k}` }, t))))));
+    /* --- Sections in use --- */
+    const extraCats = unique(materials.map((m) => m.category))
+      .filter((c) => !KNOWN_CATS.has(c) && !SECTIONS.some((sec) => sec.match(materials.find((m) => m.category === c))));
+    const allSections = [...SECTIONS, ...extraCats.map((c) => ({ key: `cat-${c}`, title: titleCase(c), icon: "file", match: (m) => m.category === c }))];
+    // Sections with files get a full block; empty ones are listed together in one line.
+    const sections = allSections.filter((sec) => materials.some((m) => sec.match(m)));
+    const emptySections = allSections.filter((sec) => !sections.includes(sec));
+    const tocItems = [["syllabus", "Syllabus"], ["modules", "Modules"], ...sections.map((sec) => [sec.key, sec.title])];
 
     /* --- Search --- */
-    const searchInput = h("input", { class: "input", type: "search", id: "material-search", placeholder: "Search materials in this subject…", autocomplete: "off" });
-    const searchInfo = h("p", { class: "result-count", "aria-live": "polite", style: "margin:8px 0 0" });
+    const searchInput = h("input", { class: "input", type: "search", id: "material-search", placeholder: "Search this subject's files", autocomplete: "off" });
+    const searchInfo = h("p", { class: "search-info", "aria-live": "polite" });
 
     /* --- Syllabus --- */
     const syllabusMats = materials.filter((m) => m.category === "syllabus");
-    const syllabus = h("section", { class: "card", id: "syllabus" },
-      h("h2", { style: "font-size:1.25rem; display:flex; gap:10px; align-items:center" }, icon("bookmark"), "Syllabus"),
+    const syllabus = h("section", { class: "block", id: "syllabus" },
+      h("h2", { class: "h-section" }, "Syllabus"),
       s.modules.length
-        ? h("ol", { class: "syllabus-list", style: "margin-bottom:16px" }, s.modules.map((m) => h("li", null, h("span", null, m.name))))
-        : h("p", { style: "color:var(--muted)" }, "Module details have not been added yet."),
-      syllabusMats.length ? materialList(syllabusMats, false) : h("p", { style: "margin:0;color:var(--muted);font-size:.9rem" }, "The official syllabus document has not been uploaded yet."));
+        ? h("ol", { class: "syllabus" }, s.modules.map((m) => h("li", null, m.name)))
+        : h("p", { class: "empty-msg" }, "Module names have not been added yet."),
+      syllabusMats.length ? materialList(syllabusMats, false) : h("p", { class: "empty-msg" }, "The official syllabus document has not been uploaded yet."));
 
     /* --- Modules (expandable) --- */
     const moduleBlocks = s.modules.map((mod, i) => {
       const items = materials.filter((m) => m.module === mod.id);
       const bodyId = `mod-body-${i}`;
       const btn = h("button", { class: "module-head", type: "button", "aria-expanded": i === 0 ? "true" : "false", "aria-controls": bodyId },
-        h("span", { class: "module-num" }, String(i + 1).padStart(2, "0")),
-        h("span", { class: "module-title" }, h("b", null, mod.name), h("small", null, `${items.length} resource${items.length === 1 ? "" : "s"}`)),
+        h("span", { class: "module-num" }, `Module ${i + 1}`),
+        h("span", { class: "module-name" }, mod.name),
+        h("span", { class: "module-count" }, plural(items.length, "file")),
         icon("chevron", "chev"));
-      const body = h("div", { class: "module-body", id: bodyId, hidden: i !== 0 }, materialList(items, false, "No materials have been added for this module yet."));
+      const body = h("div", { class: "module-body", id: bodyId, hidden: i !== 0 }, materialList(items, false, "No files for this module yet."));
       btn.addEventListener("click", () => {
         const open = btn.getAttribute("aria-expanded") !== "true";
         btn.setAttribute("aria-expanded", String(open));
         body.hidden = !open;
       });
-      return h("div", { class: "module", dataset: { module: mod.id } }, btn, body);
+      return h("div", { class: "module" }, btn, body);
     });
     const unassigned = materials.filter((m) => m.category === "modules" && (!m.module || !s.modules.some((x) => x.id === m.module)));
-    const expandAll = h("button", { class: "btn btn-ghost btn-sm", type: "button" }, "Expand all");
+    const expandAll = h("button", { class: "btn btn-ghost btn-sm", type: "button" }, "Open all");
     expandAll.addEventListener("click", () => {
       const anyClosed = moduleBlocks.some((b) => $(".module-head", b).getAttribute("aria-expanded") !== "true");
       moduleBlocks.forEach((b) => { $(".module-head", b).setAttribute("aria-expanded", String(anyClosed)); $(".module-body", b).hidden = !anyClosed; });
-      expandAll.textContent = anyClosed ? "Collapse all" : "Expand all";
+      expandAll.textContent = anyClosed ? "Close all" : "Open all";
     });
-    const modulesSection = h("section", { id: "modules", style: "margin-top:28px" },
-      h("div", { class: "section-title", style: "margin-bottom:14px" },
-        h("div", null, h("h2", { style: "font-size:1.25rem" }, "Module-wise Learning Materials"), h("p", null, "Lecture notes, presentations and resources for each module.")),
+    const modulesSection = h("section", { class: "block", id: "modules" },
+      h("div", { class: "block-head" },
+        h("h2", { class: "h-section" }, "Modules"),
         s.modules.length > 1 && expandAll),
-      moduleBlocks.length ? moduleBlocks : h("div", { class: "card" }, emptyState("No modules defined", "Add modules to subject.json.")),
-      unassigned.length > 0 && h("div", { class: "card", style: "margin-top:14px" }, h("h3", { style: "font-size:1rem" }, "Other module materials"), materialList(unassigned, false)));
+      moduleBlocks.length ? h("div", { class: "modules" }, moduleBlocks) : emptyState("No modules yet", "Add modules to this subject's subject.json."),
+      unassigned.length > 0 && h("div", { class: "block-sub" }, h("h3", { class: "h-small" }, "Other module files"), materialList(unassigned, false)));
 
     /* --- Category sections --- */
     const categorySections = sections.map((sec) => {
@@ -731,92 +763,101 @@
       let content;
       if (sec.key === "question-papers" && items.length) {
         const groups = {};
-        items.forEach((m) => { const g = categoryLabel(m) === "Question Papers" ? (m.type || "Question Papers") : categoryLabel(m); (groups[g] = groups[g] || []).push(m); });
-        content = Object.entries(groups).map(([g, arr]) => h("div", { class: "category-block" }, h("h3", null, g), materialList(arr, true)));
+        items.forEach((m) => { const g = categoryLabel(m) === "Question Papers" ? (m.type || "Question papers") : categoryLabel(m); (groups[g] = groups[g] || []).push(m); });
+        content = Object.entries(groups).map(([g, arr]) => h("div", { class: "block-sub" }, h("h3", { class: "h-small" }, g), materialList(arr, true)));
       } else {
         content = materialList(items, true);
       }
-      return h("section", { class: "card", id: sec.key, style: "margin-top:20px", dataset: { section: "1" } },
-        h("h2", { style: "font-size:1.15rem; display:flex; gap:10px; align-items:center" }, icon(sec.icon), sec.title,
-          h("span", { class: "tag", style: "margin-left:auto" }, String(items.length))),
+      return h("section", { class: "block", id: sec.key, dataset: { section: "1" } },
+        h("div", { class: "block-head" },
+          h("h2", { class: "h-section" }, sec.title),
+          h("span", { class: "count" }, plural(items.length, "file"))),
         content);
     });
+    const emptyNote = emptySections.length > 0 && h("p", { class: "empty-cats" },
+      h("span", null, "Not added yet: "), emptySections.map((sec) => sec.title).join(", "), ".");
 
-    const noMatch = h("div", { class: "card", hidden: true, style: "margin-top:20px" }, emptyState("No matching materials", "Try another search term.", "search"));
+    const noMatch = h("div", { hidden: true }, emptyState("No files match your search", "Try a shorter word, such as a topic or a file type.", "search"));
 
-    const content = h("div", null,
-      h("div", { class: "card", style: "margin-bottom:22px" },
-        h("label", { for: "material-search", class: "sr-only" }, "Search materials"),
+    const aside = h("aside", { class: "subject-aside" },
+      h("nav", { "aria-label": "On this page" },
+        h("p", { class: "h-small" }, "On this page"),
+        h("ul", { class: "toc" }, tocItems.map(([k, t]) => h("li", null, h("a", { href: `#${k}` }, t))))));
+
+    const content = h("div", { class: "subject-main" },
+      h("div", { class: "subject-search" },
+        h("label", { for: "material-search", class: "sr-only" }, "Search this subject's files"),
         h("div", { class: "search-wrap" }, icon("search"), searchInput),
         searchInfo),
-      materialsError && h("div", { class: "card state-error", role: "alert", style: "margin-bottom:20px" }, `Learning materials could not be loaded: ${materialsError.message}`),
-      syllabus, modulesSection, categorySections, noMatch);
+      materialsError && h("p", { class: "alert", role: "alert" }, `The file list could not be loaded. ${materialsError.message}`),
+      syllabus, modulesSection, categorySections, emptyNote, noMatch);
 
     root.appendChild(h("div", { class: "subject-layout" }, content, aside));
 
-    /* Search behaviour: hide non-matching rows, open modules that contain matches. */
+    /* Search: hide non-matching rows and open modules that contain matches. */
     let timer;
     searchInput.addEventListener("input", () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
         const q = searchInput.value.trim().toLowerCase();
-        const rows = content.querySelectorAll(".material");
         let shown = 0;
-        rows.forEach((r) => { const ok = !q || r.dataset.search.includes(q); r.hidden = !ok; if (ok) shown++; });
+        content.querySelectorAll(".material").forEach((r) => { const ok = !q || r.dataset.search.includes(q); r.hidden = !ok; if (ok) shown++; });
+        const hasVisible = (el) => [...el.querySelectorAll(".material")].some((r) => !r.hidden);
         moduleBlocks.forEach((b, i) => {
-          const has = [...b.querySelectorAll(".material")].some((r) => !r.hidden);
-          if (q) { b.hidden = !has; $(".module-head", b).setAttribute("aria-expanded", String(has)); $(".module-body", b).hidden = !has; }
-          else { b.hidden = false; $(".module-head", b).setAttribute("aria-expanded", String(i === 0)); $(".module-body", b).hidden = i !== 0; }
+          const open = q ? hasVisible(b) : i === 0;
+          b.hidden = !!q && !open;
+          $(".module-head", b).setAttribute("aria-expanded", String(open));
+          $(".module-body", b).hidden = !open;
         });
-        content.querySelectorAll("[data-section]").forEach((sec) => { sec.hidden = !!q && ![...sec.querySelectorAll(".material")].some((r) => !r.hidden); });
-        syllabus.hidden = !!q && ![...syllabus.querySelectorAll(".material")].some((r) => !r.hidden);
+        content.querySelectorAll("[data-section]").forEach((sec) => { sec.hidden = !!q && !hasVisible(sec); });
+        syllabus.hidden = !!q && !hasVisible(syllabus);
+        modulesSection.hidden = !!q && !hasVisible(modulesSection);
         content.querySelectorAll(".empty-msg").forEach((e) => { e.hidden = !!q; });
         noMatch.hidden = !q || shown > 0;
-        searchInfo.textContent = q ? `${shown} matching material${shown === 1 ? "" : "s"}` : "";
+        if (emptyNote) emptyNote.hidden = !!q;
+        searchInfo.textContent = q ? `${plural(shown, "file")} found` : "";
       }, 120);
     });
   }
 
   /* ---------- Profile ---------- */
   function initProfile() {
-    setTitle("Faculty Profile");
+    setTitle("Profile");
     const c = FAC.contact || {}, links = FAC.links || {};
+    const safeHttp = (u) => typeof u === "string" && /^https?:\/\//i.test(u) ? u : null;
     const contactItems = [
       isFilled(c.email) && h("li", null, h("a", { href: `mailto:${c.email}` }, icon("mail"), c.email)),
-      isFilled(c.phone) && h("li", null, h("a", { href: `tel:${String(c.phone).replace(/[^\d+]/g, "")}` }, icon("phone"), c.phone))
-    ].filter(Boolean);
-    const linkItems = [
-      isFilled(links.linkedin) && h("li", null, h("a", { href: links.linkedin, target: "_blank", rel: "noopener" }, icon("link"), "LinkedIn")),
-      isFilled(links.googleScholar) && h("li", null, h("a", { href: links.googleScholar, target: "_blank", rel: "noopener" }, icon("link"), "Google Scholar"))
+      isFilled(c.phone) && h("li", null, h("a", { href: `tel:${String(c.phone).replace(/[^\d+]/g, "")}` }, icon("phone"), c.phone)),
+      safeHttp(links.linkedin) && h("li", null, h("a", { href: links.linkedin, target: "_blank", rel: "noopener" }, icon("link"), "LinkedIn")),
+      safeHttp(links.googleScholar) && h("li", null, h("a", { href: links.googleScholar, target: "_blank", rel: "noopener" }, icon("link"), "Google Scholar"))
     ].filter(Boolean);
 
-    const card = h("aside", { class: "card profile-card" },
-      img(FAC.photo, FAC.photoFallback, `Photograph of ${FAC.name || "the faculty member"}`),
-      h("h2", null, FAC.name || ""),
-      h("p", { class: "muted", style: "margin:0" }, FAC.designation || ""),
-      h("p", { class: "muted", style: "margin:0" }, FAC.department || ""),
-      h("p", { class: "muted", style: "margin:6px 0 0" }, COL.name || ""),
-      contactItems.length > 0 && h("div", { id: "contact" }, h("h3", { style: "font-size:.95rem; margin:20px 0 0; text-align:left" }, "Contact"), h("ul", { class: "contact-list" }, contactItems)),
-      linkItems.length > 0 && h("div", null, h("h3", { style: "font-size:.95rem; margin:20px 0 0; text-align:left" }, "Professional Profiles"), h("ul", { class: "contact-list" }, linkItems)));
+    const side = h("aside", { class: "profile-side" },
+      h("figure", { class: "profile-photo" }, img(FAC.photo, FAC.photoFallback, `Photograph of ${FAC.name || "the faculty member"}`)),
+      contactItems.length > 0 && h("div", { id: "contact", class: "profile-contact" },
+        h("h2", { class: "h-small" }, "Contact"),
+        h("ul", { class: "contact-list" }, contactItems)));
 
-    const section = (title, ic, body) => h("section", { class: "card profile-section" }, h("h3", null, icon(ic), title), body);
-    const bullets = (arr) => h("ul", null, arr.map((x) => h("li", null, x)));
+    const row = (title, body) => h("section", { class: "profile-row" }, h("h2", { class: "profile-row-title" }, title), h("div", { class: "profile-row-body" }, body));
+    const bullets = (arr) => h("ul", { class: "plain-list" }, arr.map((x) => h("li", null, x)));
+    const tags = (arr, cls) => h("ul", { class: `tags ${cls || ""}` }, arr.map((e) => h("li", null, e)));
     const pubs = list(FAC.publications).map((p) => typeof p === "string" ? { title: p } : p).filter((p) => p && isFilled(p.title));
-    const safeHttp = (u) => typeof u === "string" && /^https?:\/\//i.test(u) ? u : null;
 
-    const main = h("div", null,
-      isFilled(FAC.biography) && section("Professional Biography", "user", h("p", { style: "margin:0" }, FAC.biography)),
-      list(FAC.qualifications).length > 0 && section("Educational Qualifications", "grad", bullets(list(FAC.qualifications))),
-      isFilled(FAC.teachingExperience) && section("Teaching Experience", "clock", h("p", { style: "margin:0" }, FAC.teachingExperience)),
-      list(FAC.expertise).length > 0 && section("Areas of Expertise", "star", h("div", { class: "chip-row" }, list(FAC.expertise).map((e) => h("span", { class: "chip chip-accent" }, e)))),
-      list(FAC.researchInterests).length > 0 && section("Research Interests", "flask", h("div", { class: "chip-row" }, list(FAC.researchInterests).map((e) => h("span", { class: "chip" }, e)))),
-      pubs.length > 0 && section("Research Publications", "paper", h("ol", { style: "margin:0; padding-left:1.2em" }, pubs.map((p) => h("li", null,
+    const main = h("div", { class: "profile-main" },
+      h("h1", { class: "page-title" }, FAC.name || ""),
+      h("p", { class: "page-lede" }, [FAC.designation, FAC.department].filter(isFilled).join(", ")),
+      h("p", { class: "profile-college" }, COL.name || ""),
+      isFilled(FAC.biography) && row("Biography", h("p", null, FAC.biography)),
+      list(FAC.qualifications).length > 0 && row("Qualifications", bullets(list(FAC.qualifications))),
+      isFilled(FAC.teachingExperience) && row("Teaching experience", h("p", null, FAC.teachingExperience)),
+      list(FAC.expertise).length > 0 && row("Areas of expertise", tags(list(FAC.expertise), "tags-strong")),
+      list(FAC.researchInterests).length > 0 && row("Research interests", tags(list(FAC.researchInterests))),
+      pubs.length > 0 && row("Publications", h("ol", { class: "plain-list numbered" }, pubs.map((p) => h("li", null,
         safeHttp(p.url) ? h("a", { href: p.url, target: "_blank", rel: "noopener" }, p.title) : p.title,
-        [p.venue, p.year].filter(isFilled).length ? h("span", { style: "color:var(--muted)" }, " — " + [p.venue, p.year].filter(isFilled).join(", ")) : null)))),
-      list(FAC.achievements).length > 0 && section("Professional Achievements", "award", bullets(list(FAC.achievements))));
+        [p.venue, p.year].filter(isFilled).length ? h("span", { class: "muted" }, `, ${[p.venue, p.year].filter(isFilled).join(", ")}`) : null)))),
+      list(FAC.achievements).length > 0 && row("Achievements", bullets(list(FAC.achievements))));
 
-    const root = $("#profile-root");
-    clear(root).appendChild(h("div", { class: "profile-layout" }, card, main));
+    clear($("#profile-root")).appendChild(h("div", { class: "wrap profile-grid" }, main, side));
     if (location.hash === "#contact") { const el = $("#contact"); if (el) el.scrollIntoView(); }
   }
 

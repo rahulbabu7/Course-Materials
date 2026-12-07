@@ -1,7 +1,7 @@
 {
   "materials": [
     {
-      "title": "Dart Fundamentals — Introductory Notes",
+      "title": "Dart Fundamentals: Introductory Notes",
       "category": "modules",
       "module": "module-01",
       "type": "Lecture Notes",
@@ -9,7 +9,7 @@
       "description": "Demonstration notes: variables, null safety, functions and classes in Dart."
     },
     {
-      "title": "Widgets and Layouts — Module Summary",
+      "title": "Widgets and Layouts: Module Summary",
       "category": "modules",
       "module": "module-02",
       "type": "Module Summary",
@@ -17,7 +17,7 @@
       "description": "Demonstration summary of core Flutter widgets and layout building blocks."
     },
     {
-      "title": "Assignment 1 — Dart Basics",
+      "title": "Assignment 1: Dart Basics",
       "category": "assignments",
       "type": "Assignment",
       "file": "assignments/assignment 01 - dart basics.txt",

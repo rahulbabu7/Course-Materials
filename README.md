@@ -64,7 +64,8 @@ demo-vjcet/
 │   ├── faculty-photo.jpg       ← add your photo here
 │   ├── college-logo.png        ← add the official logo here
 │   ├── placeholder-photo.svg   (shown until the photo is added)
-│   └── placeholder-logo.svg    (shown until the logo is added)
+│   ├── placeholder-logo.svg    (shown until the logo is added)
+│   └── fonts/                  Archivo typeface (self-hosted, SIL Open Font License)
 │
 ├── materials/
 │   ├── academic-index.json     ★ Register every subject here

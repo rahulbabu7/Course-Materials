@@ -1,7 +1,7 @@
 {
   "materials": [
     {
-      "title": "Application Layer — Introductory Notes",
+      "title": "Application Layer: Introductory Notes",
       "category": "modules",
       "module": "module-01",
       "type": "Lecture Notes",
@@ -9,7 +9,7 @@
       "description": "Demonstration notes on the layered model, HTTP, DNS, email and P2P."
     },
     {
-      "title": "Transport and Network Layer — Practice Questions",
+      "title": "Transport and Network Layer: Practice Questions",
       "category": "modules",
       "module": "module-02",
       "type": "Practice Questions",
