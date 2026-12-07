@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Faculty learning resource portal: notes, slides, assignments and question papers.">
+  <title>Learning Resources</title>
+  <link rel="icon" href="assets/placeholder-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Faculty configuration first, then the application -->
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="site-header"></header>
+  <noscript><div class="container" style="padding:16px"><p class="notice">This portal needs JavaScript enabled to load subjects and learning materials.</p></div></noscript>
+  <main id="main">
+    <section class="hero" id="hero" aria-label="Faculty introduction"></section>
+
+    <section class="section">
+      <div class="container" id="intro"></div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="section-title">
+          <div>
+            <h2>Current Subjects</h2>
+            <p>Subjects handled in the current academic year.</p>
+          </div>
+          <a class="btn btn-ghost" href="subjects.html">View all subjects →</a>
+        </div>
+        <div id="current-subjects"></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="section-title"><div><h2>Quick Access</h2><p>Jump straight to what you need.</p></div></div>
+        <div class="grid grid-2" id="quick-links"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>

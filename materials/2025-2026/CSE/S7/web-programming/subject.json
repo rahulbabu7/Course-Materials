@@ -1,0 +1,16 @@
+{
+  "subjectName": "Web Programming",
+  "subjectCode": "CST463",
+  "academicYear": "2025-2026",
+  "branch": "CSE",
+  "semester": "S7",
+  "scheme": "KTU 2019 Scheme",
+  "description": "Introduces client-side and server-side web development, covering HTML5, CSS, JavaScript, PHP, form processing, sessions, MySQL integration and web frameworks.",
+  "modules": [
+    { "id": "module-01", "name": "WWW Fundamentals, HTTP and HTML5" },
+    { "id": "module-02", "name": "CSS and Client-Side Scripting with JavaScript" },
+    { "id": "module-03", "name": "Server-Side Scripting with PHP" },
+    { "id": "module-04", "name": "Form Processing, Cookies, Sessions and MySQL Integration" },
+    { "id": "module-05", "name": "JSON and the Laravel Framework" }
+  ]
+}

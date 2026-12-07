@@ -1,0 +1,35 @@
+{
+  "materials": [
+    {
+      "title": "Dart Fundamentals — Introductory Notes",
+      "category": "modules",
+      "module": "module-01",
+      "type": "Lecture Notes",
+      "file": "modules/module-01/dart-fundamentals-notes.md",
+      "description": "Demonstration notes: variables, null safety, functions and classes in Dart."
+    },
+    {
+      "title": "Widgets and Layouts — Module Summary",
+      "category": "modules",
+      "module": "module-02",
+      "type": "Module Summary",
+      "file": "modules/module-02/module-02-summary.md",
+      "description": "Demonstration summary of core Flutter widgets and layout building blocks."
+    },
+    {
+      "title": "Assignment 1 — Dart Basics",
+      "category": "assignments",
+      "type": "Assignment",
+      "file": "assignments/assignment 01 - dart basics.txt",
+      "description": "Demonstration practice questions on Dart syntax, classes and async code."
+    },
+    {
+      "title": "Flutter Counter App",
+      "category": "sample-programs",
+      "module": "module-02",
+      "type": "Sample Program",
+      "file": "sample-programs/counter_app.dart",
+      "description": "Demonstration program: a minimal StatefulWidget."
+    }
+  ]
+}

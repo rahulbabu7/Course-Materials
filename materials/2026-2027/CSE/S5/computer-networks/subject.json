@@ -1,0 +1,15 @@
+{
+  "subjectName": "Computer Networks",
+  "subjectCode": "PCCST501",
+  "academicYear": "2026-2027",
+  "branch": "CSE",
+  "semester": "S5",
+  "scheme": "KTU 2024 Scheme",
+  "description": "Covers the principles of computer networking using a top-down layered approach, from application-layer protocols through transport, network and data link layers.",
+  "modules": [
+    { "id": "module-01", "name": "Introduction and Application Layer (HTTP, FTP, DNS, Email, P2P)" },
+    { "id": "module-02", "name": "Transport Layer and Network Layer (UDP, TCP, IPv4, Addressing)" },
+    { "id": "module-03", "name": "Data Link Layer (Framing, Error Detection, MAC Protocols, Ethernet, Wireless LANs)" },
+    { "id": "module-04", "name": "Routing Algorithms, IPv6 and Network Management" }
+  ]
+}

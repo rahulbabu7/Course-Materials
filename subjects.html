@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse subjects by academic year, branch and semester.">
+  <title>Subjects</title>
+  <link rel="icon" href="assets/placeholder-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Faculty configuration first, then the application -->
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</head>
+<body data-page="subjects">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="site-header"></header>
+  <noscript><div class="container" style="padding:16px"><p class="notice">This portal needs JavaScript enabled to load subjects and learning materials.</p></div></noscript>
+  <main id="main">
+    <section class="page-head">
+      <div class="container">
+        <h1>Subjects</h1>
+        <p>Choose an academic year, branch and semester, or search by subject name or code.</p>
+      </div>
+    </section>
+    <section class="section-sm">
+      <div class="container">
+        <div class="card" id="archive-filters">
+          <div class="toolbar">
+            <div class="field">
+              <label for="filter-year">Academic Year</label>
+              <select class="select" id="filter-year"></select>
+            </div>
+            <div class="field">
+              <label for="filter-branch">Branch</label>
+              <select class="select" id="filter-branch"></select>
+            </div>
+            <div class="field">
+              <label for="filter-semester">Semester</label>
+              <select class="select" id="filter-semester"></select>
+            </div>
+            <div class="field field-search">
+              <label for="filter-search">Search</label>
+              <div class="search-wrap">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                <input class="input" type="search" id="filter-search" placeholder="Subject name or code…" autocomplete="off">
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="result-count" id="result-count" aria-live="polite"></p>
+        <div id="subject-grid" style="margin-top:16px"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "subjects": [
+    {
+      "id": "2026-2027-cse-s6-pecst695",
+      "academicYear": "2026-2027",
+      "branch": "CSE",
+      "semester": "S6",
+      "subjectName": "Mobile Application Development",
+      "subjectCode": "PECST695",
+      "path": "materials/2026-2027/CSE/S6/mobile-application-development/"
+    },
+    {
+      "id": "2026-2027-cse-s5-pccst501",
+      "academicYear": "2026-2027",
+      "branch": "CSE",
+      "semester": "S5",
+      "subjectName": "Computer Networks",
+      "subjectCode": "PCCST501",
+      "path": "materials/2026-2027/CSE/S5/computer-networks/"
+    },
+    {
+      "id": "2025-2026-cse-s7-cst463",
+      "academicYear": "2025-2026",
+      "branch": "CSE",
+      "semester": "S7",
+      "subjectName": "Web Programming",
+      "subjectCode": "CST463",
+      "path": "materials/2025-2026/CSE/S7/web-programming/"
+    }
+  ]
+}

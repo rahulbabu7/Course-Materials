@@ -1,0 +1,15 @@
+{
+  "subjectName": "Mobile Application Development",
+  "subjectCode": "PECST695",
+  "academicYear": "2026-2027",
+  "branch": "CSE",
+  "semester": "S6",
+  "scheme": "KTU 2024 Scheme",
+  "description": "Introduces cross-platform mobile app development using Flutter and Dart, covering UI design with widgets, state management, navigation, local and cloud data storage, and app deployment.",
+  "modules": [
+    { "id": "module-01", "name": "Introduction to Mobile App Development, Dart Fundamentals" },
+    { "id": "module-02", "name": "Flutter Widgets, Layouts and UI Design" },
+    { "id": "module-03", "name": "State Management, Navigation and User Input" },
+    { "id": "module-04", "name": "Data Persistence, REST APIs, Firebase and App Deployment" }
+  ]
+}

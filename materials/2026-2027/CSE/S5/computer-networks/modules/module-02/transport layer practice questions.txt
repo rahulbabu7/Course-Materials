@@ -1,0 +1,14 @@
+DEMONSTRATION MATERIAL — practice questions for this portal.
+Not an official VJCET or KTU resource.
+
+Module 2 — Transport and Network Layer: Practice Questions
+
+1. List three differences between TCP and UDP. Give one application
+   suited to each.
+2. Explain the TCP three-way handshake with a neat diagram.
+3. A host has IP address 192.168.10.37/27.
+   (a) What is the network address?
+   (b) What is the broadcast address?
+   (c) How many usable hosts are in this subnet?
+4. Why does TCP use a sliding window? What problem does it solve?
+5. Explain how a router uses longest-prefix matching to forward a datagram.

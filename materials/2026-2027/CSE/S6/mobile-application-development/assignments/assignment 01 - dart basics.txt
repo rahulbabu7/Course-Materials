@@ -1,0 +1,16 @@
+DEMONSTRATION MATERIAL — sample assignment for this portal.
+Not an official VJCET or KTU resource.
+
+Assignment 1: Dart Basics
+-------------------------
+
+1. Write a Dart program that reads a list of marks and prints the
+   average, highest and lowest mark.
+
+2. Create a class "Book" with title, author and price. Add a method
+   that applies a percentage discount and returns the new price.
+
+3. Explain null safety in Dart with two examples of your own.
+
+4. Write an async function that waits two seconds (Future.delayed)
+   and then returns the string "Done". Call it from main() using await.

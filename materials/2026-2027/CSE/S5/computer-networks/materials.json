@@ -1,0 +1,28 @@
+{
+  "materials": [
+    {
+      "title": "Application Layer — Introductory Notes",
+      "category": "modules",
+      "module": "module-01",
+      "type": "Lecture Notes",
+      "file": "modules/module-01/application-layer-notes.md",
+      "description": "Demonstration notes on the layered model, HTTP, DNS, email and P2P."
+    },
+    {
+      "title": "Transport and Network Layer — Practice Questions",
+      "category": "modules",
+      "module": "module-02",
+      "type": "Practice Questions",
+      "file": "modules/module-02/transport layer practice questions.txt",
+      "description": "Demonstration questions on TCP/UDP, handshakes and IPv4 subnetting."
+    },
+    {
+      "title": "TCP Echo Server and Client",
+      "category": "sample-programs",
+      "module": "module-02",
+      "type": "Sample Program",
+      "file": "sample-programs/tcp_echo.py",
+      "description": "Demonstration Python socket program."
+    }
+  ]
+}
